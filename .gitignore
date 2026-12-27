@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+*.zip
+*.pdf
+.git/
+.DS_Store
+.vscode/
+evidence/*
+!evidence/capstone-manifest.json
+*.txt
+clementine/

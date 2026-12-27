@@ -1,0 +1,1459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wqe7002-capstone-run-v1",
+  "title": "WQE7002 capstone decision record (pipeline-run.json)",
+  "type": "object",
+  "required": [
+    "schema",
+    "run",
+    "provenance",
+    "exposure",
+    "vulnerability",
+    "layer2",
+    "flow",
+    "vendor_audit",
+    "response",
+    "promotion",
+    "limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "wqe7002-capstone-run-v1"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "valid",
+        "tool_version",
+        "seed",
+        "scope_id",
+        "release",
+        "manifest_sha256",
+        "signature_verified",
+        "evidence"
+      ],
+      "properties": {
+        "valid": {
+          "const": true
+        },
+        "tool_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "signature_verified": {
+          "const": true
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 18,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "role",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "checks",
+        "out_of_scope"
+      ],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "check",
+              "result"
+            ],
+            "properties": {
+              "check": {
+                "enum": [
+                  "signature",
+                  "manifest_schema",
+                  "required_files",
+                  "sha256",
+                  "scope_id"
+                ]
+              },
+              "result": {
+                "const": "pass"
+              }
+            }
+          }
+        },
+        "out_of_scope": {
+          "$ref": "#/$defs/findings"
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "required": [
+        "status",
+        "findings",
+        "services",
+        "no_index_record"
+      ],
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "findings": {
+          "$ref": "#/$defs/findings"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "asset_id",
+              "port",
+              "protocol",
+              "internal",
+              "external",
+              "reconciliation",
+              "version_disagreement",
+              "explanation"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "protocol": {
+                "enum": [
+                  "tcp",
+                  "udp"
+                ]
+              },
+              "internal": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "state",
+                      "product",
+                      "version"
+                    ],
+                    "properties": {
+                      "state": {
+                        "const": "open"
+                      },
+                      "product": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "version": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "external": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "listed",
+                      "cpes"
+                    ],
+                    "properties": {
+                      "listed": {
+                        "const": true
+                      },
+                      "cpes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "reconciliation": {
+                "enum": [
+                  "both",
+                  "internal_only",
+                  "external_only"
+                ]
+              },
+              "version_disagreement": {
+                "type": "boolean"
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "no_index_record": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "vulnerability": {
+      "type": "object",
+      "required": [
+        "status",
+        "findings",
+        "snapshot_collected_at",
+        "ranking_rule",
+        "services"
+      ],
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "findings": {
+          "$ref": "#/$defs/findings"
+        },
+        "snapshot_collected_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ranking_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "asset_id",
+              "port",
+              "cves",
+              "evidence_status",
+              "rank"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "port": {
+                "type": "integer"
+              },
+              "cves": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^CVE-\\d{4}-\\d{4,}$"
+                }
+              },
+              "evidence_status": {
+                "const": "third_party_unverified"
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "layer2": {
+      "type": "object",
+      "required": [
+        "arp",
+        "dhcp_offers",
+        "dhcp_exhaustion"
+      ],
+      "properties": {
+        "arp": {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "declared_failover",
+            "undeclared_conflicts",
+            "capture_point_disagreements"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "declared_failover": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "virtual_ipv4",
+                  "mac",
+                  "window",
+                  "capture_point",
+                  "frames"
+                ],
+                "properties": {
+                  "virtual_ipv4": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "pattern": "^\\d{1,3}(\\.\\d{1,3}){3}$"
+                  },
+                  "mac": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
+                  },
+                  "window": {
+                    "enum": [
+                      "baseline",
+                      "attack",
+                      "recovery"
+                    ]
+                  },
+                  "capture_point": {
+                    "enum": [
+                      "gateway",
+                      "client"
+                    ]
+                  },
+                  "frames": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            },
+            "undeclared_conflicts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "ipv4",
+                  "claimant_macs",
+                  "window",
+                  "capture_point",
+                  "frames"
+                ],
+                "properties": {
+                  "ipv4": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "pattern": "^\\d{1,3}(\\.\\d{1,3}){3}$"
+                  },
+                  "claimant_macs": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
+                    }
+                  },
+                  "window": {
+                    "enum": [
+                      "baseline",
+                      "attack",
+                      "recovery"
+                    ]
+                  },
+                  "capture_point": {
+                    "enum": [
+                      "gateway",
+                      "client"
+                    ]
+                  },
+                  "frames": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            },
+            "capture_point_disagreements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "description",
+                  "window"
+                ],
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "window": {
+                    "enum": [
+                      "baseline",
+                      "attack",
+                      "recovery"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "dhcp_offers": {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "transactions"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "client_mac",
+                  "xid",
+                  "window",
+                  "level",
+                  "server_ids",
+                  "option_deltas"
+                ],
+                "properties": {
+                  "client_mac": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
+                  },
+                  "xid": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "window": {
+                    "enum": [
+                      "baseline",
+                      "competition",
+                      "recovery"
+                    ]
+                  },
+                  "level": {
+                    "enum": [
+                      "none",
+                      "competition",
+                      "selection",
+                      "accepted_configuration"
+                    ]
+                  },
+                  "server_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "ipv4",
+                      "pattern": "^\\d{1,3}(\\.\\d{1,3}){3}$"
+                    }
+                  },
+                  "option_deltas": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "option",
+                        "legitimate",
+                        "observed",
+                        "message"
+                      ],
+                      "properties": {
+                        "option": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "legitimate": {},
+                        "observed": {},
+                        "message": {
+                          "enum": [
+                            "offer",
+                            "ack"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "dhcp_exhaustion": {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "pool_state",
+            "conditions",
+            "exhaustion_supported",
+            "recovery_supported",
+            "failed_conditions"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "pool_state": {
+              "type": "object",
+              "required": [
+                "baseline",
+                "pressure",
+                "recovery"
+              ],
+              "properties": {
+                "baseline": {
+                  "type": "object",
+                  "required": [
+                    "leased",
+                    "capacity"
+                  ],
+                  "properties": {
+                    "leased": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "pressure": {
+                  "type": "object",
+                  "required": [
+                    "leased",
+                    "capacity"
+                  ],
+                  "properties": {
+                    "leased": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "recovery": {
+                  "type": "object",
+                  "required": [
+                    "leased",
+                    "capacity"
+                  ],
+                  "properties": {
+                    "leased": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            },
+            "conditions": {
+              "type": "object",
+              "required": [
+                "baseline_control",
+                "capacity_at_pressure_boundary",
+                "newcomer_failed_under_pressure",
+                "recovery_capacity_and_newcomer"
+              ],
+              "properties": {
+                "baseline_control": {
+                  "type": "boolean"
+                },
+                "capacity_at_pressure_boundary": {
+                  "type": "boolean"
+                },
+                "newcomer_failed_under_pressure": {
+                  "type": "boolean"
+                },
+                "recovery_capacity_and_newcomer": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "exhaustion_supported": {
+              "type": "boolean"
+            },
+            "recovery_supported": {
+              "type": "boolean"
+            },
+            "failed_conditions": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "baseline_control",
+                  "capacity_at_pressure_boundary",
+                  "newcomer_failed_under_pressure",
+                  "recovery_capacity_and_newcomer"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "flow": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "features",
+            "score",
+            "threshold",
+            "evaluations",
+            "shift_explanation"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "const": "packet_count"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "byte_count"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "duration_s"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "syn_count"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "ack_count"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "rst_count"
+                  }
+                }
+              ],
+              "not": {
+                "contains": {
+                  "enum": [
+                    "src_ip",
+                    "dst_ip",
+                    "src_port",
+                    "dst_port",
+                    "ip",
+                    "port",
+                    "payload"
+                  ]
+                }
+              }
+            },
+            "score": {
+              "type": "object",
+              "required": [
+                "description",
+                "configuration"
+              ],
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "configuration": {
+                  "type": "object"
+                }
+              }
+            },
+            "threshold": {
+              "type": "object",
+              "required": [
+                "value",
+                "selection_rule",
+                "costs",
+                "tie_break",
+                "training_windows"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "selection_rule": {
+                  "const": "minimum_expected_cost"
+                },
+                "costs": {
+                  "type": "object",
+                  "required": [
+                    "false_positive_cost",
+                    "false_negative_cost"
+                  ],
+                  "properties": {
+                    "false_positive_cost": {
+                      "type": "number"
+                    },
+                    "false_negative_cost": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "tie_break": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "training_windows": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "benign-train",
+                      "recon-train"
+                    ]
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                }
+              }
+            },
+            "evaluations": {
+              "type": "object",
+              "required": [
+                "heldout",
+                "shift"
+              ],
+              "properties": {
+                "heldout": {
+                  "$ref": "#/$defs/evaluation"
+                },
+                "shift": {
+                  "$ref": "#/$defs/evaluation"
+                }
+              }
+            },
+            "shift_explanation": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/not_run"
+        }
+      ]
+    },
+    "vendor_audit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "rows_total",
+            "semantic_invalid_rows",
+            "memorisation",
+            "heldout_comparison",
+            "decision",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "rows_total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "semantic_invalid_rows": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "memorisation": {
+              "type": "object",
+              "required": [
+                "metric",
+                "scaling",
+                "threshold",
+                "flagged_rows"
+              ],
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scaling": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "threshold": {
+                  "type": "number"
+                },
+                "flagged_rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "heldout_comparison": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decision": {
+              "enum": [
+                "accept",
+                "reject"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/not_run"
+        }
+      ]
+    },
+    "response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "correlation_rule",
+            "cases",
+            "plans",
+            "conflicts",
+            "unresolved_conflicts",
+            "held_plans",
+            "rejected_plans"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "correlation_rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "case_id",
+                  "finding_ids"
+                ],
+                "properties": {
+                  "case_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "finding_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            },
+            "plans": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/plan"
+              }
+            },
+            "conflicts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "conflict_id",
+                  "plan_ids",
+                  "description",
+                  "resolution"
+                ],
+                "properties": {
+                  "conflict_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "plan_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "resolution": {
+                    "enum": [
+                      "resolved_by_rule",
+                      "held",
+                      "unresolved"
+                    ]
+                  },
+                  "rule": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "unresolved_conflicts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "held_plans": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rejected_plans": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/not_run"
+        }
+      ]
+    },
+    "promotion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "findings",
+            "recommendation",
+            "accountable_owner_role",
+            "criteria_results",
+            "failed_criterion"
+          ],
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "findings": {
+              "$ref": "#/$defs/findings"
+            },
+            "recommendation": {
+              "enum": [
+                "promote",
+                "hold",
+                "withdraw"
+              ]
+            },
+            "accountable_owner_role": {
+              "type": "string",
+              "minLength": 1
+            },
+            "criteria_results": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "criterion_id",
+                  "result"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "result": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "not_evaluated"
+                    ]
+                  },
+                  "observed": {}
+                }
+              }
+            },
+            "failed_criterion": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/not_run"
+        }
+      ]
+    },
+    "limits": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": [
+        "finding_id",
+        "type",
+        "claim",
+        "not_claimed",
+        "evidence"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9-]*$"
+        },
+        "type": {
+          "enum": [
+            "out_of_scope_evidence",
+            "exposure_discrepancy",
+            "no_index_record",
+            "vulnerability_listing",
+            "arp_undeclared_conflict",
+            "arp_capture_point_disagreement",
+            "dhcp_offer_ladder",
+            "dhcp_exhaustion",
+            "dhcp_recovery",
+            "flow_detection_errors",
+            "flow_shift_degradation",
+            "vendor_rows_audit",
+            "plan_conflict",
+            "promotion_recommendation",
+            "other"
+          ]
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "not_claimed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {}
+              },
+              "log_lines": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "not_run": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "not_run"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation": {
+      "type": "object",
+      "required": [
+        "confusion_matrix",
+        "precision",
+        "recall",
+        "false_positive_rate",
+        "balanced_accuracy",
+        "error_rows"
+      ],
+      "properties": {
+        "confusion_matrix": {
+          "type": "object",
+          "required": [
+            "tp",
+            "fp",
+            "tn",
+            "fn"
+          ],
+          "properties": {
+            "tp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fn": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "precision": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recall": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "false_positive_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "balanced_accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "error_rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "window",
+              "row_index",
+              "error"
+            ],
+            "properties": {
+              "window": {
+                "enum": [
+                  "benign-test",
+                  "recon-test",
+                  "benign-shift",
+                  "recon-shift"
+                ]
+              },
+              "row_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "error": {
+                "enum": [
+                  "false_positive",
+                  "false_negative"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "plan_id",
+        "case_id",
+        "status",
+        "source_evidence_sha256",
+        "policy_result",
+        "proposed_action",
+        "approver_role",
+        "verification_check",
+        "rollback_step",
+        "withdrawal_condition"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "rejected",
+            "held"
+          ]
+        },
+        "source_evidence_sha256": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "policy_result": {
+          "type": "object",
+          "required": [
+            "rule_id",
+            "result",
+            "reason"
+          ],
+          "properties": {
+            "rule_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "result": {
+              "enum": [
+                "permitted",
+                "rejected"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "proposed_action": {
+          "type": "object",
+          "required": [
+            "operation",
+            "target",
+            "reversible"
+          ],
+          "properties": {
+            "operation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reversible": {
+              "type": "boolean"
+            }
+          }
+        },
+        "approver_role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_check": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rollback_step": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "withdrawal_condition": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "proposed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verification_check": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rollback_step": {
+                "type": "string",
+                "minLength": 1
+              },
+              "policy_result": {
+                "properties": {
+                  "result": {
+                    "const": "permitted"
+                  }
+                }
+              },
+              "proposed_action": {
+                "properties": {
+                  "reversible": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
